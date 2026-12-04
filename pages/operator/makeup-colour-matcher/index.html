@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05030a">
+  <meta name="description" content="A local-first makeup colour matcher for your undertone, favourite hue and everyday routine.">
+  <title>Makeup Colour Matcher</title>
+  <link rel="stylesheet" href="../../../assets/css/theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-vs-page data-vs-mode="custom">
+  <main class="vs-wrap makeup-shell">
+    <header class="intro" data-reveal>
+      <p class="eyebrow"><span class="eyebrow-dot"></span> PERSONAL COLOUR STUDIO / 01</p>
+      <div class="intro-layout">
+        <div>
+          <h1>Makeup <span>Colour</span><br>Matcher</h1>
+          <p class="intro-copy">Your undertone. Your favourite hue. A routine that makes the two speak the same language.</p>
+        </div>
+        <div class="intro-mark" aria-hidden="true">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="orbit-core"></div>
+          <span class="mark-cross">✳</span>
+        </div>
+      </div>
+      <div class="intro-meta">
+        <span class="vs-chip">LOCAL-FIRST</span>
+        <span class="vs-chip">NO AI AT RUNTIME</span>
+        <span class="intro-note">A colour-guided starting point, not a product shade guarantee.</span>
+      </div>
+    </header>
+
+    <section id="sec-profile" class="studio-section" data-vs-section="Profile" data-reveal>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / YOUR INPUTS</p>
+          <h2>Build your colour profile</h2>
+          <p class="section-copy">Choose the colours that describe your skin and the hue you love wearing. Change any field and the palette updates immediately.</p>
+        </div>
+        <button class="vs-btn reset-btn" id="reset-profile" type="button">Reset sample</button>
+      </div>
+
+      <div class="profile-grid">
+        <article class="control-panel vs-glass">
+          <div class="control-topline"><span class="number">A</span><span class="control-caption">UNDERTONE COLOUR</span></div>
+          <h3>The colour beneath</h3>
+          <p class="field-help">Choose a swatch representing your underlying cast — rosy/blue, golden/peach, balanced, or olive. This is not the same as how light or deep your skin looks.</p>
+          <label class="colour-control" for="undertone-colour">
+            <input id="undertone-colour" type="color" value="#B98268" aria-label="Skin undertone colour">
+            <span class="colour-values"><strong id="undertone-hex">#B98268</strong><small>Undertone swatch</small></span>
+          </label>
+          <label class="field-label" for="undertone-type">Undertone family</label>
+          <select id="undertone-type" class="vs-select">
+            <option value="auto">Suggest from colour swatch</option>
+            <option value="cool">Cool · rosy / blue</option>
+            <option value="warm">Warm · golden / peach</option>
+            <option value="neutral">Neutral · balanced</option>
+            <option value="olive">Olive · muted green / golden-neutral</option>
+          </select>
+          <p class="micro-note">The automatic label is only a colour heuristic. Override it when you already know your undertone.</p>
+        </article>
+
+        <article class="control-panel vs-glass">
+          <div class="control-topline"><span class="number">B</span><span class="control-caption">FAVOURITE HUE</span></div>
+          <h3>Your signature colour</h3>
+          <p class="field-help">Pick the colour you keep coming back to. The matcher weaves it into your nail, eye and accent shades instead of replacing your personal taste.</p>
+          <label class="colour-control" for="favourite-colour">
+            <input id="favourite-colour" type="color" value="#A83265" aria-label="Favourite makeup hue">
+            <span class="colour-values"><strong id="favourite-hex">#A83265</strong><small>Favourite hue</small></span>
+          </label>
+          <div class="mini-spectrum" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="micro-note">There are no forbidden colours here. Undertone gives a direction; your favourite hue stays in the mix.</p>
+        </article>
+
+        <article class="control-panel vs-glass">
+          <div class="control-topline"><span class="number">C</span><span class="control-caption">FOUNDATION DEPTH</span></div>
+          <h3>Surface tone reference</h3>
+          <p class="field-help">Optional: add a separate colour sample for your skin's visible depth. Foundation needs both depth and undertone — an undertone swatch alone cannot identify a foundation shade.</p>
+          <label class="colour-control" for="skin-depth">
+            <input id="skin-depth" type="color" value="#B98268" aria-label="Surface skin tone colour for foundation depth reference">
+            <span class="colour-values"><strong id="depth-hex">#B98268</strong><small>Surface-depth sample</small></span>
+          </label>
+          <p class="micro-note">Use a jawline/neck reference in neutral daylight where possible. Digital colour can shift with screens and lighting.</p>
+        </article>
+      </div>
+
+      <div class="dial-panel vs-glass">
+        <div class="dial-heading">
+          <div>
+            <p class="eyebrow">02 / ROUTINE DIALS</p>
+            <h3>How do you wear each product?</h3>
+          </div>
+          <p>Each category has its own preference. The suggestions below respond to these choices.</p>
+        </div>
+        <div class="dial-grid">
+          <label class="dial-field"><span class="dial-icon">✳</span><span class="dial-name">Nail polish</span><select id="nail-finish" class="vs-select"><option value="cream">Cream / classic</option><option value="gloss">Glossy / jelly</option><option value="shimmer">Shimmer / metallic</option></select></label>
+          <label class="dial-field"><span class="dial-icon">✧</span><span class="dial-name">Highlighter</span><select id="highlight-finish" class="vs-select"><option value="soft">Soft skin sheen</option><option value="champagne">Champagne glow</option><option value="metal">High-impact metallic</option></select></label>
+          <label class="dial-field"><span class="dial-icon">◒</span><span class="dial-name">Blush</span><select id="blush-level" class="vs-select"><option value="soft">Soft / sheer flush</option><option value="medium">Buildable colour</option><option value="bold">Statement blush</option></select></label>
+          <label class="dial-field"><span class="dial-icon">◉</span><span class="dial-name">Eyeshadow</span><select id="shadow-style" class="vs-select"><option value="wash">Soft wash</option><option value="defined">Defined everyday</option><option value="smoky">Smoky / deeper</option></select></label>
+          <label class="dial-field"><span class="dial-icon">⌁</span><span class="dial-name">Eye wings</span><select id="wing-style" class="vs-select"><option value="classic">Classic dark wing</option><option value="tonal">Tonal / softer wing</option><option value="colour">Favourite-colour wing</option></select></label>
+          <label class="dial-field"><span class="dial-icon">♡</span><span class="dial-name">Nude lips</span><select id="lip-direction" class="vs-select"><option value="balanced">Balanced nude</option><option value="rosy">Rosy / mauve nude</option><option value="peach">Peach / caramel nude</option></select></label>
+          <label class="dial-field"><span class="dial-icon">◌</span><span class="dial-name">Foundation finish</span><select id="foundation-finish" class="vs-select"><option value="natural">Natural</option><option value="matte">Matte</option><option value="radiant">Radiant</option></select></label>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-results" class="studio-section" data-vs-section="Palette" data-reveal>
+      <div class="section-heading results-heading">
+        <div>
+          <p class="eyebrow">03 / YOUR MATCH BOARD</p>
+          <h2>A routine in your colours</h2>
+          <p class="section-copy" id="undertone-summary" aria-live="polite">Building your colour direction…</p>
+        </div>
+        <span class="result-stamp">LIVE PALETTE <b>↗</b></span>
+      </div>
+      <div id="results-grid" class="results-grid" aria-live="polite">
+        <p class="loading-note">Your shades will appear here as soon as the matcher loads.</p>
+      </div>
+      <div class="foundation-note vs-glass">
+        <span class="foundation-symbol">◎</span>
+        <div>
+          <strong>Foundation is a two-part match.</strong>
+          <p>Use your surface-depth swatch to narrow the depth range, then use the undertone family to choose cool, neutral, warm or olive-labelled options. Test two or three close shades along the jawline in natural light; a HEX colour is not a brand shade code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-notes" class="studio-section" data-vs-section="Research" data-reveal>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">04 / METHOD & REFERENCES</p>
+          <h2>How the matcher thinks</h2>
+          <p class="section-copy">A transparent rule-based guide. No account, upload, external API or AI service is used by this page.</p>
+        </div>
+      </div>
+      <div class="method-grid">
+        <article class="method-card vs-glass">
+          <span class="method-index">01</span>
+          <h3>Undertone is not depth</h3>
+          <p>Undertone describes the underlying cast; surface tone describes how light or deep the skin appears and may vary. Warm, cool and neutral are the main families; olive can show a muted green cast alongside warm or neutral colouring.</p>
+        </article>
+        <article class="method-card vs-glass">
+          <span class="method-index">02</span>
+          <h3>Harmony, not rules</h3>
+          <p>Cool, warm, neutral and olive starting palettes are paired with your chosen hue. Category-specific options adjust the suggested colour direction, contrast and depth. Treat the results as ideas to swatch, not universal rules.</p>
+        </article>
+        <article class="method-card vs-glass">
+          <span class="method-index">03</span>
+          <h3>Foundation needs a real-world check</h3>
+          <p>Digital swatches cannot account for screen calibration, lighting, formula oxidation, coverage or your natural lip and skin pigment. Compare actual products on the jawline in natural light before buying.</p>
+        </article>
+      </div>
+      <div class="source-list vs-glass">
+        <div class="source-header"><span class="eyebrow">RESEARCH SOURCES</span><span class="source-count">01—04</span></div>
+        <a href="https://www.makeup.com/skin-care/skin-care-tips/whats-your-skin-tone" target="_blank" rel="noopener noreferrer"><span class="source-no">01</span><span><strong>How to Find Your Undertone, According to a Top Makeup Artist</strong><small>Makeup.com · 11 February 2026 · Undertone vs overtone; warm, cool, neutral and olive indicators.</small></span><b>↗</b></a>
+        <a href="https://www.makeup.com/nails/nail-polish/how-to-pick-nail-polish-for-undertone" target="_blank" rel="noopener noreferrer"><span class="source-no">02</span><span><strong>How To Pick Nail Polish Colors for Your Skin Undertone</strong><small>Makeup.com · 18 June 2026 · Nail colour families, nudes and finish considerations.</small></span><b>↗</b></a>
+        <a href="https://www.makeup.com/product-and-reviews/foundation/identifying-your-skins-undertone" target="_blank" rel="noopener noreferrer"><span class="source-no">03</span><span><strong>How To Identify Skin Undertones and Choose the Right Makeup</strong><small>Makeup.com · 7 April 2025 · Foundation, blush, lipstick, eyeshadow and highlighter guidance.</small></span><b>↗</b></a>
+        <a href="https://www.makeup.com/makeup-tutorials/expert-tips/makeup-for-olive-skin-tones" target="_blank" rel="noopener noreferrer"><span class="source-no">04</span><span><strong>How to Choose the Right Makeup for Olive Skin Tones</strong><small>Makeup.com · 22 June 2023 · Olive foundation, blush, eyeshadow and lip suggestions.</small></span><b>↗</b></a>
+      </div>
+      <p class="disclaimer">Colour guidance is subjective and varies by formula, opacity, skin depth, lighting and personal preference. This tool is not a medical assessment or a promise of an exact commercial shade match.</p>
+    </section>
+
+    <footer class="studio-footer">
+      <span>MAKEUP COLOUR MATCHER <i> / </i> VIEWSCAPE ONE</span>
+      <span>LOCAL COLOUR LOGIC · NO CLOUD PROCESSING</span>
+    </footer>
+  </main>
+
+  <script src="../../../assets/js/vs.validate.js"></script>
+  <script src="../../../assets/js/vs.core.js"></script>
+  <script src="../../../assets/js/vs.sys.js"></script>
+  <script src="../../../assets/js/vs.fx.js"></script>
+  <script src="../../../assets/js/vs.blocks.js"></script>
+  <script src="../../../assets/js/vs.wheel.js"></script>
+  <script src="../../../assets/js/vs.page.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
