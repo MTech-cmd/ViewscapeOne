@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-accent="magenta">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Holo Print · Viewscape One</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/theme.css">
+  <link rel="stylesheet" href="../../../assets/css/glass.css">
+  <link rel="stylesheet" href="../../../assets/css/holo.css">
+  <link rel="stylesheet" href="../../../assets/css/wheel.css">
+  <link rel="stylesheet" href="../../../assets/css/blocks.css">
+  <link rel="stylesheet" href="doc.css">
+  <link rel="stylesheet" href="ui.css">
+  <style id="hp-page-size">@page { size: A4 portrait; margin: 0; }</style>
+</head>
+<body>
+  <div class="hp-shell">
+    <aside class="hp-side" id="hp-side">
+      <div>
+        <div class="vs-eyebrow">✦ holo ecosystem</div>
+        <h1 class="hp-logo">Holo Print</h1>
+      </div>
+      <p class="hp-intro">Any page — or a whole tab, a tag, everything — as a designed PDF. Paper mode makes a <b>Holopaper</b>.</p>
+
+      <label class="hp-f">Print<select id="hp-page"></select></label>
+
+      <div class="hp-quick" id="hp-quick">
+        <button type="button" data-preset="dark"><span class="sw"><i style="background:#07040e"></i><i style="background:#9b6bff"></i><i style="background:#2ef2e0"></i></span>Dark<small>default · digital</small></button>
+        <button type="button" data-preset="simple"><span class="sw"><i style="background:#fff"></i><i style="background:#888"></i><i style="background:#111"></i></span>Simple<small>Holopaper · b&amp;w</small></button>
+      </div>
+
+      <details class="hp-adv" id="hp-adv">
+        <summary>Advanced</summary>
+        <div class="hp-seg" data-opt="theme"><span>Theme</span><div><button type="button" data-v="dark">Dark</button><button type="button" data-v="light">Light</button><button type="button" data-v="paper">Paper</button></div></div>
+        <div class="hp-seg" data-opt="color"><span>Colour</span><div><button type="button" data-v="color">Colourful</button><button type="button" data-v="bw">Black &amp; white</button></div></div>
+        <div class="hp-seg" data-opt="size"><span>Paper size</span><div><button type="button" data-v="a4">A4</button><button type="button" data-v="letter">Letter</button></div></div>
+        <div class="hp-seg" data-opt="meta"><span>Metadata block</span><div><button type="button" data-v="off">Off</button><button type="button" data-v="start">Start</button><button type="button" data-v="end">End</button></div></div>
+        <div class="hp-checks">
+          <label><input type="checkbox" data-chk="toc"> Contents</label>
+          <label><input type="checkbox" data-chk="numbers"> Section numbers</label>
+          <label><input type="checkbox" data-chk="deco"> Decorations</label>
+          <label><input type="checkbox" data-chk="images"> Pictures</label>
+          <label id="hp-snaprow" hidden><input type="checkbox" data-chk="snap"> Map snapshot</label>
+          <label id="hp-appsrow" hidden><input type="checkbox" data-chk="apps"> Apps</label>
+        </div>
+        <label class="hp-f">Header text<input id="hp-ident" placeholder="Viewscape One / Holo Print"></label>
+        <label class="hp-f">Footer text<input id="hp-foot" placeholder="Viewscape One · Holo Print"></label>
+      </details>
+
+      <details class="hp-metaed" id="hp-tagsed">
+        <summary>Tags <span class="hp-cnt" id="hp-tagn"></span></summary>
+        <div class="hp-checks">
+          <label><input type="checkbox" data-chk="tagsTitle"> On the title</label>
+          <label><input type="checkbox" data-chk="tagsMeta"> In metadata</label>
+          <label><input type="checkbox" data-chk="cardLabels"> Labels on cards</label>
+          <label id="hp-onlyrow" hidden><input type="checkbox" data-chk="labelOnly"> Only labelled cards</label>
+        </div>
+        <div class="hp-tags" id="hp-tags"></div>
+        <div class="hp-tags" id="hp-labels"></div>
+        <div class="hp-acts"><button class="vs-btn ghost sm" type="button" id="hp-tagall">All</button><button class="vs-btn ghost sm" type="button" id="hp-tagnone">None</button></div>
+        <div class="hp-tok">Tap a tag or ◇ card label to leave it out — remembered for later prints. In a metadata field: <code>{tags}</code> <code>{labels}</code></div>
+      </details>
+
+      <details class="hp-metaed" id="hp-metaed">
+        <summary>Metadata fields</summary>
+        <div class="hp-mrows" id="hp-mrows"></div>
+        <div class="hp-acts"><button class="vs-btn ghost sm" type="button" id="hp-madd">+ Field</button><button class="vs-btn ghost sm" type="button" id="hp-mreset">Defaults</button></div>
+        <div class="hp-tok">Fill-ins: <code>{title}</code> <code>{author}</code> <code>{date}</code> <code>{time}</code> <code>{ref}</code> <code>{tab}</code> <code>{mode}</code> <code>{pages}</code> <code>{id}</code> <code>{url}</code> <code>{tags}</code> <code>{labels}</code> <code>{count}</code></div>
+      </details>
+
+      <div class="hp-sum" id="hp-sum"></div>
+      <div class="hp-acts">
+        <button class="vs-btn" type="button" id="hp-save">Save PDF</button>
+        <button class="vs-btn ghost" type="button" id="hp-print">Print</button>
+      </div>
+      <p class="hp-hint" id="hp-hint"></p>
+    </aside>
+
+    <main class="hp-view" id="hp-view">
+      <div class="hp-bar">
+        <button type="button" id="hp-zout" title="Zoom out">−</button>
+        <button type="button" id="hp-zin" title="Zoom in">+</button>
+        <button type="button" class="wide" id="hp-zfit">Fit</button>
+        <span id="hp-zl">100%</span>
+        <span class="st" id="hp-st">ready</span>
+      </div>
+      <div id="hp-stage" class="hp-doc"></div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/vs.validate.js"></script>
+  <script src="../../../assets/js/vs.core.js"></script>
+  <script src="../../../assets/js/vs.sys.js"></script>
+  <script src="../../../assets/js/vs.fx.js"></script>
+  <script src="../../../assets/js/vs.blocks.js"></script>
+  <script src="../../../assets/js/vs.wheel.js"></script>
+  <script src="../../../assets/js/vs.page.js"></script>
+  <script src="../../../assets/js/vs.holo.js"></script>
+  <script src="print.js"></script>
+</body>
+</html>

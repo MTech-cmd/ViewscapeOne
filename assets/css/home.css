@@ -83,3 +83,11 @@
 .vs-palette .t { display: grid; min-width: 0; } .vs-palette .t b { font: 700 .95rem var(--f-disp); letter-spacing: .04em; } .vs-palette .t small { color: var(--vs-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vs-palette .sr2 { margin-left: auto; font: 500 .6rem var(--f-mono); letter-spacing: .16em; color: var(--vs-faint); text-transform: uppercase; flex: none; }
 .vs-palette .none { padding: 1.4rem; text-align: center; color: var(--vs-faint); font-family: var(--f-mono); }
+
+/* drafts (Holo Studio pages kept in this browser) + "new page" tile */
+.vs-tile.is-draft { border-style: dashed; }
+.vs-draftb { font: 700 .62rem var(--f-mono); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); padding: .35em .7em; border-radius: 99px; border: 1px dashed var(--accent); background: rgba(var(--accent-rgb), .1); }
+.vs-addtile { border-style: dashed; background: rgba(255, 255, 255, .02); align-items: center; justify-content: center; text-align: center; min-height: 180px; box-shadow: none; opacity: .72; transition: opacity .3s, border-color .3s, transform .3s var(--spring); }
+.vs-addtile:hover, .vs-addtile:focus-visible { opacity: 1; }
+.vs-addtile .plus { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; color: var(--accent); border: 1px dashed var(--accent); filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), .6)); }
+.vs-addtile h3 { margin-top: .6rem; } .vs-addtile p { flex: none; font-size: .9rem; }

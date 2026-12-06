@@ -49,27 +49,14 @@
     VS.status.mount({ title: 'FIELD' });
     const visible = reg.pages.filter(p => !p.hidden);
 
-    const chips = el('div', { class: 'vs-chips' });
-    const mkChip = (id, label, n) => el('button', { class: 'vs-chip' + (filter.src === id ? ' on' : ''), 'data-src': id, onclick: () => setSource(id), html: `${esc(label)}<b>${n}</b>` });
-    chips.append(mkChip('all', 'All', visible.length), ...reg.sources.filter(s => visible.some(p => p.source === s.id)).map(s => mkChip(s.id, s.label || s.id, visible.filter(p => p.source === s.id).length)));
     app.append(
       VS.fx.ticker([`${visible.length} pages online`, `${reg.sources.length} source folders`, 'holo link stable', 'liquid glass v1', VS.coarse ? 'swipe in from the right edge ◉' : 'hold the orb ◉ →', 'viewscape one']),
       el('section', { class: 'vs-hero-home' },
         el('div', { class: 'vs-eyebrow', text: cfg.eyebrow || '★ certified holo ★ field index' }),
         el('h1', { class: 'vs-title', 'data-text': cfg.headline || 'Choose a window.' }, cfg.headline || 'Choose a window.'),
-        el('p', { class: 'vs-sub', text: cfg.subline || 'Every tile is its own page.' }), chips),
+        el('p', { class: 'vs-sub', text: cfg.subline || 'Every tile is its own page.' }), el('div', { class: 'vs-chips' })),
       el('main', { id: 'field', class: 'vs-field' }));
-
-    const field = $('#field');
-    if (!visible.length) field.append(el('div', { class: 'vs-empty vs-glass' }, el('span', { html: icon('cube', 40) }), el('h3', { text: 'The field is empty' }), el('p', { html: 'Add a page: <code>node tools/vs.mjs new me my-page</code>' })));
-    let n = 0;
-    reg.sources.forEach(s => {
-      const pages = visible.filter(p => p.source === s.id); if (!pages.length) return;
-      field.append(el('section', { class: 'vs-zone', 'data-src': s.id, 'data-accent': s.accent || null },
-        el('header', {}, el('span', { class: 'ic', html: icon(s.icon || 'layers', 20) }), el('h2', { text: s.label || s.id }), el('small', { text: `${pages.length} page${pages.length > 1 ? 's' : ''}${s.description ? ' · ' + s.description : ''}` }), el('i', { class: 'rule' })),
-        el('div', { class: 'vs-tiles' }, ...pages.map(p => tile(p, n++)))));
-    });
-    field.append(el('div', { class: 'vs-none', hidden: '', text: 'No signal. Try another search.' }));
+    renderField();
     app.append(el('footer', { class: 'vs-foot', html: `<span>◈ ${esc(cfg.name || 'VIEWSCAPE ONE')} v${VS.version}</span><span>${esc(cfg.footer || '')}</span>` }));
     VS.fx.reveal(document);
 
@@ -82,19 +69,77 @@
     });
     VS.on('win:open', m => { if (m.ref) open(m.ref); });
     VS.on('win:accent', v => VS.accent.set(v, true));
+    // drafts made in Holo Studio (this window's viewer or another window) appear on the field right away
+    let rt; addEventListener('storage', e => { if (e.key === 'vs.drafts') { clearTimeout(rt); rt = setTimeout(refresh, 400); } });
+    VS.library.on(() => { clearTimeout(rt); rt = setTimeout(refresh, 150); });   // pages installed / removed (desktop app)
+    dropZone();
   }
+
+  /* desktop app: drop page zips anywhere on the field to add them */
+  function dropZone() {
+    const z = el('div', { class: 'vs-dropzone', 'aria-hidden': 'true' }, el('span', { html: icon('download', 44) }), el('b', { text: 'Drop to add pages' }), el('small', { text: VS.desktop ? 'zips from Holo Studio, AI Studio or a friend' : 'adding zips works in the desktop app' }));
+    document.body.append(z); let depth = 0;
+    const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    addEventListener('dragenter', e => { if (!hasFiles(e)) return; depth++; z.classList.add('on'); });
+    addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; z.classList.remove('on'); } });
+    addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+    addEventListener('drop', async e => {
+      if (!hasFiles(e)) return; e.preventDefault(); depth = 0; z.classList.remove('on');
+      const zips = [...e.dataTransfer.files].filter(f => /\.zip$/i.test(f.name));
+      if (!zips.length) return VS.fx.toast('Drop .zip files with Viewscape pages', 'zap');
+      if (!VS.desktop) return VS.fx.toast('Adding zips needs the desktop app — on the website, unzip into the project folder', 'info');
+      await VS.desktopImport(await Promise.all(zips.map(async f => new Uint8Array(await f.arrayBuffer()))));
+    });
+  }
+
+  /* field: one zone per tab (source), its pages and drafts, plus a "new page" tile */
+  function renderField() {
+    const visible = reg.pages.filter(p => !p.hidden), chips = $('.vs-chips'), field = $('#field');
+    const mkChip = (id, label, n) => el('button', { class: 'vs-chip' + (filter.src === id ? ' on' : ''), 'data-src': id, onclick: () => setSource(id), html: `${esc(label)}<b>${n}</b>` });
+    chips.replaceChildren(mkChip('all', 'All', visible.length), ...reg.sources.map(s => mkChip(s.id, s.label || s.id, visible.filter(p => p.source === s.id).length)));
+    field.innerHTML = '';
+    if (!reg.sources.length) field.append(el('div', { class: 'vs-empty vs-glass' }, el('span', { html: icon('cube', 40) }), el('h3', { text: 'The field is empty' }), el('p', { html: 'Add a tab to <code>viewscape.config.json</code>.' })));
+    let n = 0;
+    reg.sources.forEach(s => {
+      const pages = visible.filter(p => p.source === s.id), drafts = pages.filter(p => p.draft).length;
+      field.append(el('section', { class: 'vs-zone', 'data-src': s.id, 'data-accent': s.accent || null },
+        el('header', {}, el('span', { class: 'ic', html: icon(s.icon || 'layers', 20) }), el('h2', { text: s.label || s.id }),
+          el('small', { text: `${pages.length} page${pages.length === 1 ? '' : 's'}${drafts ? ` · ${drafts} draft${drafts > 1 ? 's' : ''}` : ''}${s.description ? ' · ' + s.description : ''}` }), el('i', { class: 'rule' })),
+        el('div', { class: 'vs-tiles' }, ...pages.map(p => tile(p, n++)), s.id === 'holo' ? null : addTile(s, n++))));   // Holo = the app suite
+    });
+    field.append(el('div', { class: 'vs-none', hidden: '', text: 'No signal. Try another search.' }));
+    VS.fx.reveal(field);
+    applyFilter();
+  }
+  let refreshing = null;
+  function refresh() {
+    return refreshing ||= (async () => {
+      try { VS.registry.reset(); reg = await VS.registry(); if ($('#field')) renderField(); }
+      catch (e) { console.warn('[viewscape] refresh failed', e); }
+      finally { refreshing = null; }
+    })();
+  }
+  H.refresh = refresh;
 
   function tile(p, i) {
     const m = p.meta, s = srcOf(p.source);
-    const t = el('a', { class: 'vs-tile', href: `#/${p.ref}`, 'data-ref': p.ref, 'data-accent': m.accent || null, style: { '--i': i, '--fd': (i % 5) * -1.1 + 's' } },
-      m.cover && !/\.(mp4|webm)$/i.test(m.cover) ? el('img', { class: 'bgimg', src: VS.resolve(VS.pagesRoot + p.ref + '/', m.cover), alt: '', loading: 'lazy', decoding: 'async' }) : null,
+    const t = el('a', { class: 'vs-tile' + (p.draft ? ' is-draft' : ''), href: `#/${p.ref}`, 'data-ref': p.ref, 'data-accent': m.accent || null, style: { '--i': i, '--fd': (i % 5) * -1.1 + 's' } },
+      m.cover && !p.draft && !/\.(mp4|webm)$/i.test(m.cover) ? el('img', { class: 'bgimg', src: VS.resolve(VS.pagesRoot + p.ref + '/', m.cover), alt: '', loading: 'lazy', decoding: 'async' }) : null,
       el('i', { class: 'edge' }), el('i', { class: 'c tl' }), el('i', { class: 'c tr' }), el('i', { class: 'c bl' }), el('i', { class: 'c br' }),
-      el('div', { class: 'top' }, el('span', { class: 'hex', html: iconOrGlyph(m.icon) }), el('span', { class: 'src', html: icon(s.icon || 'layers', 13) + esc(p.sourceLabel) })),
+      el('div', { class: 'top' }, el('span', { class: 'hex', html: iconOrGlyph(m.icon) }), p.draft ? el('span', { class: 'vs-draftb', text: 'draft' }) : el('span', { class: 'src', html: icon(s.icon || 'layers', 13) + esc(p.sourceLabel) })),
       el('h3', { text: m.title || p.slug }), el('p', { text: m.subtitle || m.description || '' }),
       el('div', { class: 'tg' }, ...(m.tags || []).slice(0, 3).map(x => el('span', { class: 'vs-tag', text: x }))),
-      el('div', { class: 'bt' }, el('small', { text: m.updated || (m.type === 'custom' ? 'custom page' : 'data page') }), el('span', { class: 'go', html: 'ENTER' + icon('next', 14) })));
-    t._hay = [m.title, m.subtitle, m.description, p.source, p.slug, ...(m.tags || [])].join(' ').toLowerCase();
+      el('div', { class: 'bt' }, el('small', { text: p.draft ? 'draft · this browser' : (m.updated || (m.type === 'custom' ? 'custom page' : 'data page')) }), el('span', { class: 'go', html: 'ENTER' + icon('next', 14) })));
+    t._hay = [m.title, m.subtitle, m.description, p.source, p.slug, p.draft ? 'draft' : '', ...(m.tags || [])].join(' ').toLowerCase();
     VS.fx.tilt(t, { max: 8 });
+    return t;
+  }
+  function addTile(s, i) {
+    const t = el('a', { class: 'vs-tile vs-addtile', href: '#', 'data-accent': s.accent || null, style: { '--i': i }, 'aria-label': 'New page in ' + (s.label || s.id),
+      onclick: e => { e.preventDefault(); open(VS.drafts.STUDIO, { hash: 'new=' + s.id }); } },
+      el('i', { class: 'c tl' }), el('i', { class: 'c tr' }), el('i', { class: 'c bl' }), el('i', { class: 'c br' }),
+      el('span', { class: 'plus', html: icon('sparkle', 26) }), el('h3', { text: 'New page' }), el('p', { text: 'in ' + (s.label || s.id) + ' · opens Holo Studio' }));
+    t._add = true;
     return t;
   }
 
@@ -102,10 +147,14 @@
     let any = false;
     VS.$$('.vs-zone').forEach(z => {
       let n = 0;
-      VS.$$('.vs-tile', z).forEach(t => { const ok = (filter.src === 'all' || z.dataset.src === filter.src) && (!filter.q || t._hay.includes(filter.q)); t.hidden = !ok; if (ok) n++; });
-      z.hidden = !n; if (n) any = true;
+      const inSrc = filter.src === 'all' || z.dataset.src === filter.src;
+      VS.$$('.vs-tile', z).forEach(t => {
+        const ok = inSrc && (t._add ? !filter.q : (!filter.q || t._hay.includes(filter.q)));
+        t.hidden = !ok; if (ok && !t._add) any = true; if (ok) n++;
+      });
+      z.hidden = !n;
     });
-    const none = $('.vs-none'); if (none) none.hidden = any || !reg.pages.length;
+    const none = $('.vs-none'); if (none) none.hidden = any || !filter.q;
   }
   function setSource(id) { filter.src = id; VS.$$('.vs-chip[data-src]').forEach(c => c.classList.toggle('on', c.dataset.src === id)); applyFilter(); }
 
@@ -153,7 +202,7 @@
       const d = e.data; if (!d || !d.vs) return;
       const P = e.source === A.f.contentWindow ? A : e.source === B.f.contentWindow ? B : null; if (!P) return;
       switch (d.vs) {
-        case 'open': return P === B ? openSplit(d.ref) : open(d.ref);
+        case 'open': return P === B ? openSplit(d.ref) : open(d.ref, { hash: d.hash });
         case 'close': if (P === B) return closeSplit(); if (isSplit()) { const r = B.ref; closeSplit(); return open(r); } return close();
         case 'ready': if (d.title) { P.t.textContent = d.title; if (P === A) VS.status.set({ title: d.title, state: 'LINK STABLE' }); } lb.done(); P.f.classList.add('live'); return;
         case 'fullscreen': return VS.full.toggle();
@@ -164,24 +213,26 @@
     });
   }
   const isSplit = () => box.classList.contains('split');
-  function open(ref, { push = true } = {}) {
-    const pg = reg.pages.find(p => p.ref === ref);
+  const srcOfPage = pg => pg.url || `${VS.pagesRoot}${pg.ref}/${pg.entry}`;
+  async function open(ref, { push = true, hash = '' } = {}) {
+    let pg = reg.pages.find(p => p.ref === ref);
+    if (!pg) { await refresh(); pg = reg.pages.find(p => p.ref === ref); }   // e.g. a draft created a moment ago
     if (!pg) { VS.fx.toast('No such page: ' + ref, 'zap'); return; }
-    const same = A.ref === ref && viewing; A.ref = ref; viewing = true;
+    const same = A.ref === ref && viewing && !hash; A.ref = ref; viewing = true;
     A.t.textContent = pg.meta.title || pg.slug; box.dataset.accent = pg.meta.accent || 'magenta';
     VS.status.set({ title: pg.meta.title || pg.slug, state: 'LINKING' });
     wrap.classList.add('on'); wrap.setAttribute('aria-hidden', 'false'); html().classList.add('vs-viewing');
     if (wheel) wheel.el.classList.add('is-hidden');
     if (!same) {
       A.f.classList.remove('live'); box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); lb.start();
-      A.f.src = `${VS.pagesRoot}${pg.ref}/${pg.entry}`;
-    }
+      A.f.src = srcOfPage(pg) + (hash ? '#' + hash + '&t=' + Date.now().toString(36) : '');
+    } else if (hash) A.f.src = srcOfPage(pg) + '#' + hash + '&t=' + Date.now().toString(36);
     if (push && location.hash !== '#/' + ref) history.pushState(null, '', '#/' + ref);
   }
   function openSplit(ref) {
     const pg = reg.pages.find(p => p.ref === ref); if (!pg) return;
     B.ref = ref; B.t.textContent = pg.meta.title || pg.slug; B.f.classList.remove('live'); lb.start();
-    B.f.src = `${VS.pagesRoot}${pg.ref}/${pg.entry}?lite=1`; box.classList.add('split'); VS.haptic(12);
+    const u = srcOfPage(pg); B.f.src = u + (u.includes('?') ? '&' : '?') + 'lite=1'; box.classList.add('split'); VS.haptic(12);
   }
   function closeSplit() { B.f.removeAttribute('src'); B.f.classList.remove('live'); B.ref = null; box.classList.remove('split'); }
   function close({ push = true } = {}) {
@@ -194,10 +245,11 @@
     if (document.fullscreenElement && !VS.full.installed()) { /* keep app fullscreen when going home */ }
   }
   function route() { const m = location.hash.match(/^#\/([a-z0-9-]+\/[a-z0-9-]+)$/); if (m) open(m[1], { push: false }); else close({ push: false }); }
-  VS.nav.open = ref => open(ref); VS.nav.home = () => close();
-  H.open = open; H.close = close;
+  VS.nav.open = (ref, hash) => open(ref, { hash }); VS.nav.home = () => close();
+  H.open = open; H.close = close; H.current = () => (viewing ? A.ref : null);
 
   /* ================= WHEEL (all navigation lives here) ================= */
+  const newSrc = () => (reg.sources.find(s => s.id === 'operator') || reg.sources[0] || { id: 'operator' }).id;
   function buildWheel() {
     const visible = reg.pages.filter(p => !p.hidden), sys = ref => reg.pages.some(p => p.ref === ref);
     const srcSlots = [{ id: 'all', label: 'All', icon: 'grid', onSelect: () => setSource('all') }, ...reg.sources.filter(s => visible.some(p => p.source === s.id)).map(s => ({ id: s.id, label: s.label || s.id, icon: s.icon || 'layers', hint: visible.filter(p => p.source === s.id).length + ' pages', onSelect: () => setSource(s.id) }))];
@@ -208,10 +260,22 @@
       title: 'Viewscape', slots: [
         { id: 'search', label: 'Search', icon: 'search', hint: 'press /', onSelect: () => palette() },
         { id: 'sources', label: 'Sources', icon: 'filter', hint: 'filter field', children: srcSlots },
-        { id: 'random', label: 'Random', icon: 'shuffle', hint: 'surprise me', onSelect: () => { const v = visible.filter(p => p.source !== 'sys'); if (v.length) open(v[Math.floor(Math.random() * v.length)].ref); } },
-        page('studio', 'Studio', 'settings', 'sys/studio', 'paste · preview'),
-        page('about', 'About', 'info', 'sys/about', 'how it works'),
-        page('github', 'GitHub', 'github', 'sys/repo', 'this project'),
+        { id: 'random', label: 'Random', icon: 'shuffle', hint: 'surprise me', onSelect: () => { const v = visible.filter(p => p.source !== 'system' && p.source !== 'holo'); if (v.length) open(v[Math.floor(Math.random() * v.length)].ref); } },
+        {
+          id: 'create', label: 'Create', icon: 'sparkle', hint: 'new page · studios', children: [
+            { id: 'newp', label: 'New page', icon: 'book', hint: () => 'in ' + (srcOf(filter.src === 'all' ? newSrc() : filter.src).label || newSrc()), onSelect: () => open(VS.drafts.STUDIO, { hash: 'new=' + (filter.src === 'all' ? newSrc() : filter.src) }) },
+            page('holo', 'Holo Studio', 'sparkle', VS.drafts.STUDIO, 'notes · cards · media'),
+            page('print', 'Holo Print', 'print', 'holo/print', 'PDF · Holopaper'),
+            VS.desktop ? { id: 'import', label: 'Add pages', icon: 'download', hint: 'from zip files', onSelect: () => VS.desktopImport() } : null,
+            page('ai', 'AI Studio', 'bot', 'system/ai-studio', 'paste AI JSON')
+          ].filter(Boolean)
+        },
+        { id: 'map', label: 'Map', icon: 'cube', hint: () => H.current() ? 'select this page' : filter.src !== 'all' ? 'select this tab' : 'every page as a node',
+          onSelect: () => open('holo/map', { hash: H.current() ? 'focus=' + H.current() : filter.src !== 'all' ? 'focus=tab:' + filter.src : 'focus=core' }) },
+        { id: 'info', label: 'Info', icon: 'info', hint: 'about · github', children: [
+          page('about', 'About', 'info', 'system/about', 'how it works'),
+          page('github', 'GitHub', 'github', 'system/repo', 'this project')
+        ] },
         {
           id: 'window', label: 'Window', icon: 'columns', hint: () => VS.win.count() > 1 ? VS.win.count() + ' windows' : 'full · new', children: [
             { id: 'fs', label: 'Fullscreen', icon: 'expand', hint: 'key F', onSelect: () => VS.full.toggle() },

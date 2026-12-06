@@ -5,14 +5,15 @@
   "icon": "star",
   "accent": "magenta",
   "tags": ["guide", "start-here"],
-  "author": "me",
+  "author": "operator",
   "updated": "2026-11-16",
   "wheel": {
     "label": "Quick",
     "extras": [
-      { "label": "Studio", "icon": "settings", "hint": "paste JSON", "action": { "type": "page", "ref": "sys/studio" } },
-      { "label": "AI page", "icon": "bot", "hint": "sample", "action": { "type": "page", "ref": "ai/sample-intel" } },
-      { "label": "Custom lab", "icon": "code", "hint": "hand-built", "action": { "type": "page", "ref": "me/custom-lab" } }
+      { "label": "Holo Studio", "icon": "sparkle", "hint": "build a page", "action": { "type": "page", "ref": "holo/studio" } },
+      { "label": "AI Studio", "icon": "bot", "hint": "paste AI JSON", "action": { "type": "page", "ref": "system/ai-studio" } },
+      { "label": "AI page", "icon": "bot", "hint": "sample", "action": { "type": "page", "ref": "fatiha/sample-intel" } },
+      { "label": "Custom lab", "icon": "code", "hint": "hand-built", "action": { "type": "page", "ref": "fatiha/custom-lab" } }
     ]
   },
   "sections": [
@@ -21,11 +22,11 @@
       "icon": "info",
       "description": "Data in, hologram out.",
       "blocks": [
-        { "type": "hero", "eyebrow": "viewscape one", "title": "Drop a folder. **Get a hologram.**", "subtitle": "Each page is a folder with a `page.json`. The framework renders it, wraps it in a holographic box on the home field, and gives it the radial wheel.", "tags": ["json-driven", "gh-pages ready", "zero build"], "cta": [{ "label": "Meet the AI page", "page": "ai/sample-intel" }, { "label": "Open the Studio", "page": "sys/studio", "ghost": true }] },
+        { "type": "hero", "eyebrow": "viewscape one", "title": "Drop a folder. **Get a hologram.**", "subtitle": "Each page is a folder with a `page.json`. The framework renders it, wraps it in a holographic box on the home field, and gives it the radial wheel.", "tags": ["json-driven", "gh-pages ready", "zero build"], "cta": [{ "label": "Meet the AI page", "page": "fatiha/sample-intel" }, { "label": "Open Holo Studio", "page": "holo/studio", "ghost": true }] },
         { "type": "text", "lead": true, "text": "Write the **data**, not the page. Viewscape handles layout, motion, media and navigation." },
         { "type": "text", "paragraphs": [
           "Multiple paragraphs are native: pass `paragraphs` as an array, or write one `text` string with blank lines, **bold**, *italic*, ==highlights==, `code` and [links](https://example.com).",
-          "Link to another page with `[[ai/sample-intel|that page]]` — it opens inside the hologram box without leaving the field.",
+          "Link to another page with `[[fatiha/sample-intel|that page]]` — it opens inside the hologram box without leaving the field.",
           "Link to a file relative to this folder, like [the data file](data/extras.json), and it just works on GitHub Pages."
         ] }
       ]
@@ -59,9 +60,9 @@
         ] },
         { "type": "accordion", "items": [
           { "title": "Where do images and videos go?", "open": true, "blocks": [ { "type": "text", "text": "Put them next to `page.json` (e.g. `media/clip.mp4`) and reference `media/clip.mp4`. Paths are relative to the page folder so they work on any GitHub Pages path." } ] },
-          { "title": "Can a page be fully custom?", "blocks": [ { "type": "text", "text": "Yes — set `\"type\": \"custom\"` and write your own `index.html`, `page.css`, `page.js`. See [[me/custom-lab|Custom Lab]]." } ] }
+          { "title": "Can a page be fully custom?", "blocks": [ { "type": "text", "text": "Yes — set `\"type\": \"custom\"` and write your own `index.html`, `page.css`, `page.js`. See [[fatiha/custom-lab|Custom Lab]]." } ] }
         ] },
-        { "type": "links", "items": [ { "title": "Sample Intel", "text": "A AI-style data page", "page": "ai/sample-intel", "tag": "ai" }, { "title": "Custom Lab", "text": "A hand-built page", "page": "me/custom-lab", "tag": "custom" }, { "title": "Extra data file", "text": "A local JSON file", "href": "data/extras.json", "icon": "code" }, { "title": "Handover file", "text": "For AI", "href": "../../../HANDOVER.json", "icon": "book" } ] },
+        { "type": "links", "items": [ { "title": "Sample Intel", "text": "A AI-style data page", "page": "fatiha/sample-intel", "tag": "ai" }, { "title": "Custom Lab", "text": "A hand-built page", "page": "fatiha/custom-lab", "tag": "custom" }, { "title": "Extra data file", "text": "A local JSON file", "href": "data/extras.json", "icon": "code" }, { "title": "Handover file", "text": "For AI", "href": "../../../HANDOVER.json", "icon": "book" } ] },
         { "type": "file", "src": "data/extras.json", "title": "extras.json", "text": "Downloadable file block" },
         { "type": "quote", "text": "Any sufficiently advanced interface is indistinguishable from a hologram.", "author": "someone with a nice display", "role": "probably" },
         { "type": "kv", "data": { "Framework": "Viewscape One", "Version": "1.0.0", "Hosting": "GitHub Pages", "Build step": "none" } },

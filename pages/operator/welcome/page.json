@@ -1,0 +1,12 @@
+{
+  "type": "custom",
+  "title": "Operator",
+  "subtitle": "Your space. Add pages here.",
+  "description": "This is the Operator tab. It ships with the app and is the owner's own page collection.",
+  "icon": "play",
+  "accent": "red",
+  "tags": ["operator"],
+  "author": "operator",
+  "updated": "2026-12-06",
+  "wheel": { "label": "Operator" }
+}

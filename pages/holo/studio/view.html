@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-accent="turquoise">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Draft · Viewscape One</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/theme.css">
+  <link rel="stylesheet" href="../../../assets/css/glass.css">
+  <link rel="stylesheet" href="../../../assets/css/holo.css">
+  <link rel="stylesheet" href="../../../assets/css/wheel.css">
+  <link rel="stylesheet" href="../../../assets/css/blocks.css">
+  <link rel="stylesheet" href="holo.css">
+</head>
+<body>
+  <main id="vs-app"></main>
+  <script src="../../../assets/js/vs.validate.js"></script>
+  <script src="../../../assets/js/vs.core.js"></script>
+  <script src="../../../assets/js/vs.sys.js"></script>
+  <script src="../../../assets/js/vs.fx.js"></script>
+  <script src="../../../assets/js/vs.blocks.js"></script>
+  <script src="../../../assets/js/vs.wheel.js"></script>
+  <script src="../../../assets/js/vs.page.js"></script>
+  <script src="../../../assets/js/vs.holo.js"></script>
+  <script>
+  /* Draft viewer: renders a Holo Studio draft (kept in this browser) with the normal page engine. */
+  (async () => {
+    const VS = window.VS, id = new URLSearchParams(location.search).get('d'), d = id && VS.drafts.get(id);
+    if (!d) {
+      document.body.append(VS.el('main', { class: 'vs-wrap' }, VS.el('div', { class: 'vs-callout vs-tone-hot' }, VS.el('div', {},
+        VS.el('b', { text: 'Draft not found' }),
+        VS.el('p', { text: 'This draft lives in another browser, or it was deleted. Drafts are stored in the browser they were made in until you export them.' })))));
+      return;
+    }
+    let reg = null; try { reg = await VS.registry(); } catch { }
+    const files = await VS.holo.fileUrls(d);
+    const meta = VS.holo.toPage(d, { index: VS.holo.linkIndex(reg), mode: 'view', src: b => b.fileId ? (files.get(b.fileId) || b.fileName) : b.url });
+    meta.eyebrow = d.source + ' · draft';
+    meta.wheel = { label: 'Draft', extras: [
+      { label: 'Edit', icon: 'code', hint: 'Holo Studio', action: { type: 'event', name: 'draft:edit' } },
+      { label: 'Duplicate', icon: 'copy', hint: 'use as template', action: { type: 'event', name: 'draft:copy' } },
+      { label: VS.desktop ? 'Save as page' : 'Export page', icon: 'layers', hint: VS.desktop ? 'to your library' : 'in Holo Studio', action: { type: 'event', name: 'draft:export' } }
+    ] };
+    const edit = hash => VS.nav.open(VS.drafts.STUDIO, hash);
+    document.addEventListener('draft:edit', () => edit('edit=' + d.id));
+    document.addEventListener('draft:export', () => edit('edit=' + d.id + '&export=1'));
+    document.addEventListener('draft:copy', () => edit('copy=' + d.id));
+    await VS.page.boot({ meta, ref: d.source + '/' + d.slug });
+    // a clear "this is a draft" strip with an edit button, above the content
+    const hero = document.querySelector('.vs-pagehero .in');
+    if (hero) hero.append(VS.el('div', { class: 'ho-draftbar' },
+      VS.el('span', { class: 'vs-tag', text: 'draft · this browser only' }),
+      VS.el('button', { class: 'vs-btn sm', html: VS.icon('code', 14) + ' Edit in Holo Studio', onclick: () => edit('edit=' + d.id) })));
+    addEventListener('pagehide', () => files.release());
+  })();
+  </script>
+</body>
+</html>

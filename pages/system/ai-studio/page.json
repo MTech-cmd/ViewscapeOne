@@ -1,0 +1,10 @@
+{
+  "type": "custom",
+  "title": "AI Studio",
+  "subtitle": "Hand a page to your AI, paste its JSON back, preview it and download the zip.",
+  "icon": "bot",
+  "accent": "violet",
+  "tags": ["tools", "ai", "import"],
+  "author": "system",
+  "updated": "2026-12-06"
+}

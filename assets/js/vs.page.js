@@ -12,6 +12,20 @@
   const base = new URL('./', location.href).href;
   const P = VS.page = { base };
 
+  /* ---------- hover-to-view (vs.peek.js) on every page that loads vs.page.js; ?peek=1 = shown inside a preview ---------- */
+  if (new URLSearchParams(location.search).has('peek')) document.documentElement.classList.add('vs-peek');
+  VS.use = VS.use || (name => (VS._use ||= {})[name] ||= new Promise((res, rej) => document.head.append(el('script', { src: VS.root + 'assets/js/' + name, onload: res, onerror: rej }))));
+  VS.ready(() => { if (!document.documentElement.classList.contains('vs-peek')) VS.use('vs.peek.js').catch(() => { }); });
+
+  /* ---------- Ctrl/⌘+P anywhere → Holo Print for what you are looking at (Shift keeps the browser's own print) ---------- */
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'p') return;
+    const h = document.documentElement; if (h.classList.contains('vs-holo-print') || h.classList.contains('vs-peek')) return;
+    e.preventDefault();
+    const ref = (VS.home && VS.home.current && VS.home.current()) || P.ref || refFromUrl();
+    VS.nav.open('holo/print', ref ? 'ref=' + ref : '');
+  });
+
   /* ---------- wheel helpers shared with home ---------- */
   const cyc = (k, o) => () => VS.prefs.set(k, o[(o.indexOf(VS.prefs.get(k)) + 1) % o.length]);
   VS.wheel.display = () => ({
@@ -22,6 +36,8 @@
       { id: 'perf', label: 'Performance', icon: 'cube', keepOpen: true, hint: () => VS.prefs.get('perf') + (VS.perf && VS.perf.level === 'lite' ? ' · lite' : ''), onSelect: cyc('perf', ['auto', 'high', 'lite']) },
       { id: 'wy', label: 'Orb height', icon: 'top', keepOpen: true, hint: () => VS.prefs.get('wheelY'), onSelect: cyc('wheelY', ['mid', 'low', 'high']) },
       { id: 'hap', label: 'Haptics', icon: 'wave', keepOpen: true, hint: () => VS.prefs.get('haptic') ? 'ON' : 'OFF', onSelect: () => VS.prefs.toggle('haptic') },
+      { id: 'peek', label: 'Hover view', icon: 'eye', keepOpen: true, hint: () => VS.prefs.get('peek') ? 'ON' : 'OFF', onSelect: () => VS.prefs.toggle('peek') },
+      { id: 'peekLive', label: 'Live window', icon: 'columns', keepOpen: true, hint: () => VS.prefs.get('peekLive') ? 'ON' : 'OFF', onSelect: () => VS.prefs.toggle('peekLive') },
       VS.wakeSupported ? { id: 'awake', label: 'Stay awake', icon: 'eye', keepOpen: true, hint: () => VS.prefs.get('awake') ? 'ON' : 'OFF', onSelect: () => VS.prefs.toggle('awake') } : null
     ].filter(Boolean)
   });
@@ -51,23 +67,28 @@
     const extras = (meta.wheel && meta.wheel.extras || []).map(x => ({ id: x.id || x.label, label: x.label, icon: x.icon || 'star', hint: x.hint, onSelect: () => VS.wheel.runAction(x.action, { base }) }));
     const secSlots = [{ id: 'top', label: 'Top', icon: 'top', onSelect: () => scrollTo({ top: 0, behavior: 'smooth' }) },
       ...sections.map(s => ({ id: s.id, label: s.label, icon: s.icon || 'dot', onSelect: () => { const n = document.getElementById(s.id); n && n.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }))];
+    const exportZip = () => (VS.holo && VS.holo.exportZip ? Promise.resolve() : VS.use('vs.holo.js')).then(() => VS.holo.exportZip(ctx.ref)).catch(e => VS.fx.toast('Could not export: ' + (e && e.message || 'load failed'), 'zap'));
+    // every page and draft: Print · Map · Export zip on the first ring; a page's own actions sit with its sections
     const slots = [
       { id: 'home', label: 'Home', icon: 'home', hint: 'back to field', onSelect: () => VS.nav.home() },
-      { id: 'sections', label: 'Sections', icon: 'list', hint: sections.length ? sections.length + ' sections' : 'jump', children: secSlots.length > 1 ? secSlots : null, onSelect: () => scrollTo({ top: 0, behavior: 'smooth' }) },
+      extras.length ? { id: 'extras', label: meta.wheel.label || 'Page', icon: 'star', hint: extras.length + ' actions · sections', children: [...extras, ...secSlots] }
+        : { id: 'sections', label: 'Sections', icon: 'list', hint: sections.length ? sections.length + ' sections' : 'jump', children: secSlots.length > 1 ? secSlots : null, onSelect: () => scrollTo({ top: 0, behavior: 'smooth' }) },
       { id: 'prev', label: 'Previous', icon: 'prev', hint: '—', onSelect: () => { } },
       { id: 'next', label: 'Next', icon: 'next', hint: '—', onSelect: () => { } },
-      extras.length ? { id: 'extras', label: meta.wheel.label || 'Page', icon: 'star', hint: extras.length + ' actions', children: extras } : { id: 'top2', label: 'Top', icon: 'top', onSelect: () => scrollTo({ top: 0, behavior: 'smooth' }) },
-      VS.wheel.accentSlot(),
+      { id: 'print', label: 'Print', icon: 'print', hint: 'PDF · Holo Print', onSelect: () => VS.nav.open('holo/print', ctx.ref ? 'ref=' + ctx.ref : '') },
+      { id: 'map', label: 'Map', icon: 'cube', hint: 'select it on the Holo Map', onSelect: () => VS.nav.open('holo/map', ctx.ref ? 'focus=' + ctx.ref : '') },
+      { id: 'zip', label: 'Export zip', icon: 'download', hint: VS.desktop ? 'share this page' : 'page folder · zip', onSelect: () => ctx.ref ? exportZip() : VS.fx.toast('Nothing to export here', 'zap') },
       {
-        id: 'window', label: 'Window', icon: 'columns', hint: () => (VS.win && VS.win.count() > 1 ? VS.win.count() + ' windows' : 'full · pop · split'), children: [
+        id: 'window', label: 'Window', icon: 'columns', hint: () => (VS.win && VS.win.count() > 1 ? VS.win.count() + ' windows' : 'split · pop · display'), children: [
           { id: 'fs', label: 'Fullscreen', icon: 'expand', hint: 'key F', onSelect: () => VS.full.toggle() },
           VS.nav.embedded ? { id: 'split', label: 'Split view', icon: 'columns', hint: 'open beside', onSelect: () => parent.postMessage({ vs: 'split' }, '*') } : null,
           { id: 'pop', label: 'Pop out', icon: 'external', hint: 'new window', onSelect: () => VS.win.popout(ctx.ref) },
           { id: 'cast', label: 'Cast', icon: 'cast', hint: 'to other window', onSelect: () => VS.win.cast(ctx.ref) },
-          { id: 'copy', label: 'Copy link', icon: 'copy', onSelect: () => { navigator.clipboard && navigator.clipboard.writeText(ctx.ref ? VS.root + 'index.html#/' + ctx.ref : location.href); VS.fx.toast('Link copied', 'link'); } }
+          VS.wheel.accentSlot(),
+          { id: 'copy', label: 'Copy link', icon: 'copy', onSelect: () => { navigator.clipboard && navigator.clipboard.writeText(ctx.ref ? VS.root + 'index.html#/' + ctx.ref : location.href); VS.fx.toast('Link copied', 'link'); } },
+          VS.wheel.display()
         ].filter(Boolean)
-      },
-      VS.wheel.display()
+      }
     ];
     const w = VS.wheel.create({ title: meta.title || 'Viewscape', slots });
     // prev / next from registry (lazy)
@@ -90,7 +111,7 @@
     const html = document.documentElement, body = document.body;
     const custom = opts.custom ?? body.dataset.vsMode === 'custom';
     html.classList.add('vs-page'); if (VS.nav.embedded) html.classList.add('vs-embedded');
-    const ref = refFromUrl(); const ctx = { ref };
+    const ref = opts.ref || refFromUrl(); const ctx = { ref }; P.ref = ref;
     const jsonUrl = VS.resolve(base, body.dataset.vsJson || 'page.json');
     let meta = opts.meta || {};
     const done = VS.nav.embedded ? async () => { } : loader(document.title.split('·')[0].trim());
@@ -119,7 +140,7 @@
             el('div', { class: 'vs-meta' },
               ...(meta.tags || []).map(t => el('span', { class: 'vs-tag', text: t })),
               meta.updated ? el('span', { class: 'vs-chip static', html: icon('zap', 14) + 'updated ' + esc(meta.updated) }) : null,
-              meta.author ? el('span', { class: 'vs-chip static', html: icon(meta.author === 'ai' ? 'bot' : 'user', 14) + esc(meta.author) }) : null))));
+              meta.author ? el('span', { class: 'vs-chip static', html: icon(meta.author === 'system' ? 'settings' : 'user', 14) + esc(meta.author) }) : null))));
       }
       // sections
       const secs = meta.sections || (meta.blocks ? [{ id: 'main', blocks: meta.blocks }] : []);

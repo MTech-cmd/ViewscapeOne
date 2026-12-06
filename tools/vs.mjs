@@ -39,7 +39,7 @@ const idxFile = s => path.join(PAGES, s, 'index.json');
 const norm = e => typeof e === 'string' ? { slug: e } : e;
 const compactEntry = e => (Object.keys(e).length === 1 ? e.slug : e);
 const config = () => readJSON(CFG);
-function needSource(s) { if (!s || !SLUG.test(s)) die('Source must be a lowercase slug, e.g. "me" or "ai"'); if (!config().sources.some(x => x.id === s)) die(`Unknown source "${s}". Add it first: node tools/vs.mjs source add ${s}`); }
+function needSource(s) { if (!s || !SLUG.test(s)) die('Source must be a lowercase slug, e.g. "operator" or "fatiha"'); if (!config().sources.some(x => x.id === s)) die(`Unknown source "${s}". Add it first: node tools/vs.mjs source add ${s}`); }
 function needSlug(s) { if (!s || !SLUG.test(s)) die('Slug must be lowercase letters, numbers and dashes, e.g. "market-report"'); }
 function listOf(src) { const f = idxFile(src); return fs.existsSync(f) ? readJSON(f) : { pages: [] }; }
 function sub(txt, vars) { return txt.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] ?? ''); }

@@ -1,0 +1,10 @@
+{
+  "type": "custom",
+  "title": "Holo Print",
+  "subtitle": "Any page as a designed PDF — Dark, Light or a paper Holopaper, with a metadata terminal.",
+  "icon": "print",
+  "accent": "magenta",
+  "tags": ["pdf", "print", "holopaper"],
+  "author": "system",
+  "updated": "2026-12-06"
+}

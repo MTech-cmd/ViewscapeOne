@@ -29,6 +29,13 @@
       "description": "about \u00b7 github \u00b7 studio"
     },
     {
+      "id": "holo",
+      "label": "Holo",
+      "icon": "sparkle",
+      "accent": "turquoise",
+      "description": "the Holo ecosystem \u00b7 studio \u00b7 map \u00b7 print"
+    },
+    {
       "id": "system",
       "label": "Settings",
       "icon": "settings",

@@ -2,54 +2,55 @@
   "_readme": "HANDOVER for the user's AI. Paste this whole file into the AI, then describe the site/page you want. Follow `site_brief` (folder-based). Everything after it is reference.",
   "framework": {
     "name": "Viewscape One",
-    "version": "1.1.0",
-    "what_it_is": "A static, build-free, GitHub-Pages-ready framework. The home page is a field of tiles; each tile is a folder under pages/<source>/<slug>/ (sources: 'me' and 'ai'). Opening a tile loads that page in a holographic box; branded pages also get a radial 'weapon wheel' on the right edge. A page can be hand/AI-built HTML/CSS/JS (custom) or a JSON-driven data page.",
+    "version": "1.1.7",
+    "what_it_is": "A static, build-free, GitHub-Pages-ready framework. The home page is a field of tiles; each tile is a folder under pages/<source>/<slug>/ (sources: any folder under pages/ (default 'operator')). Opening a tile loads that page in a holographic box; branded pages also get a radial 'weapon wheel' on the right edge. A page can be hand/AI-built HTML/CSS/JS (custom) or a JSON-driven data page.",
     "philosophy": "Show data neatly. Prefer few strong sections over many weak ones. Lead with a summary, then stats/charts, then detail tables, then sources. Write real, specific content. Never invent facts presented as real: label fictional or estimated numbers.",
     "stack": "Vanilla HTML/CSS/JS. No build step, no npm packages needed at runtime."
   },
   "site_brief": {
-    "_note": "PRIMARY TASK. The user's AI builds whole pages/sites as FOLDERS. Output = a folder of files the user drops into pages/ai/<slug>/ . (The JSON data-page + bundle system further down is an optional shortcut; ignore it unless asked.)",
-    "deliverable": "One folder: pages/ai/<slug>/ containing index.html (entry) + any css/js/images/video/data files it needs. Then ONE line is added to pages/ai/index.json: the slug. That is the entire installation.",
-    "page_json_required": "Also create pages/ai/<slug>/page.json (metadata for the home tile): {\"type\":\"custom\",\"title\":\"…\",\"subtitle\":\"one-line hook\",\"description\":\"…\",\"icon\":\"chart\",\"accent\":\"magenta|red|violet|turquoise|sky|mint\",\"tags\":[\"a\",\"b\"],\"author\":\"ai\",\"updated\":\"YYYY-MM-DD\", \"entry\":\"index.html\"(optional), \"cover\":\"cover.jpg\"(optional)}. Icons: see icons list below.",
+    "_note": "PRIMARY TASK. The user's AI builds whole pages/sites as FOLDERS. Output = a folder of files the user drops into pages/operator/<slug>/ . (The JSON data-page + bundle system further down is an optional shortcut; ignore it unless asked.)",
+    "deliverable": "One folder: pages/operator/<slug>/ containing index.html (entry) + any css/js/images/video/data files it needs. Then ONE line is added to pages/operator/index.json: the slug. That is the entire installation.",
+    "page_json_required": "Also create pages/operator/<slug>/page.json (metadata for the home tile): {\"type\":\"custom\",\"title\":\"…\",\"subtitle\":\"one-line hook\",\"description\":\"…\",\"icon\":\"chart\",\"accent\":\"magenta|red|violet|turquoise|sky|mint\",\"tags\":[\"a\",\"b\"],\"author\":\"ai\",\"updated\":\"YYYY-MM-DD\", \"entry\":\"index.html\"(optional), \"cover\":\"cover.jpg\"(optional)}. Icons: see icons list below.",
     "how_the_page_is_shown": "The page loads inside a holographic iframe box on the home field (and also works standalone). It can be ANY site: vanilla, React/Vite build output, three.js, a game, a dashboard, a separate framework. Use RELATIVE paths only (GitHub Pages sub-path hosting). No build step may be required at runtime — commit built output.",
     "two_modes": {
       "A_branded (recommended)": "Include the Viewscape scripts so the page gets the same look + the radial wheel. Copy templates/custom/index.html as the starting point (it links ../../../assets/css/*.css and ../../../assets/js/*.js and has <body data-vs-page data-vs-mode=\"custom\">). Mark jump targets with data-vs-section=\"Label\". Style with the theme tokens. Reuse blocks via VS.blocks.render([...], element).",
-      "B_independent": "Fully standalone site, no Viewscape files. It still appears on the field and loads in the hologram box. Optional: add a back button that calls parent.postMessage({vs:'close'},'*'), and open other Viewscape pages with parent.postMessage({vs:'open',ref:'me/welcome'},'*')."
+      "B_independent": "Fully standalone site, no Viewscape files. It still appears on the field and loads in the hologram box. Optional: add a back button that calls parent.postMessage({vs:'close'},'*'), and open other Viewscape pages with parent.postMessage({vs:'open',ref:'fatiha/welcome'},'*')."
     },
     "style_tokens": "CSS vars from assets/css/theme.css: --vs-bg #05030a, --vs-ink, --vs-dim, --accent / --accent-rgb / --accent2, palette --vs-mag #ff2bd6 --vs-red #ff2a55 --vs-vio #9b6bff --vs-tur #2ef2e0 --vs-sky #9fd8ff --vs-mint #a8ffd0; fonts --f-disp (Orbitron) --f-body (Rajdhani) --f-mono (Share Tech Mono). Helpers: class vs-glass (liquid glass panel), vs-btn, vs-chip, vs-tag, vs-title, vs-eyebrow, vs-card, vs-holoframe (hologram corners), data-reveal (scroll-in). Aesthetic: black base, magenta/red primary, small violet/turquoise/baby-blue/mint accents, Iron-Man holographic HUD + Apple liquid glass + retro-tech.",
     "wheel_for_custom_pages": "Add page-specific wedges in page.json: \"wheel\":{\"label\":\"Tools\",\"extras\":[{\"label\":\"Reset\",\"icon\":\"zap\",\"action\":{\"type\":\"event\",\"name\":\"my:reset\"}}]} and listen with document.addEventListener('my:reset', …). Actions: page, link, url, scroll, copy, accent, event.",
-    "media_and_links": "Videos: <video src=\"clip.mp4\" controls> or YouTube/Vimeo iframes. Multiple paragraphs, images, files: plain HTML. Link to other Viewscape pages with VS.nav.open('me/welcome') (branded mode) or the postMessage above; link to files with relative hrefs.",
+    "media_and_links": "Videos: <video src=\"clip.mp4\" controls> or YouTube/Vimeo iframes. Multiple paragraphs, images, files: plain HTML. Link to other Viewscape pages with VS.nav.open('fatiha/welcome') (branded mode) or the postMessage above; link to files with relative hrefs.",
     "checklist": [
-      "Folder name = slug ([a-z0-9-], <=48 chars) and listed in pages/ai/index.json.",
+      "Folder name = slug ([a-z0-9-], <=48 chars) and listed in pages/operator/index.json.",
       "page.json exists with title + type.",
       "index.html opens correctly from its own folder.",
       "All paths relative; no leading slash; no localhost URLs.",
       "If using the Viewscape scripts the relative depth is exactly ../../../assets/ .",
       "Mobile friendly: leave ~4.5rem of right padding on small screens so the wheel orb doesn't cover content (class vs-wrap does this)."
     ],
-    "reply_format": "Return the files as separate code blocks, each preceded by its full path (e.g. pages/ai/my-site/index.html). Do not wrap in JSON.",
+    "reply_format": "Return the files as separate code blocks, each preceded by its full path (e.g. pages/operator/my-site/index.html). Do not wrap in JSON.",
     "scripts_note": "Branded pages must load, in this order after the CSS: vs.validate.js, vs.core.js, vs.sys.js, vs.fx.js, vs.blocks.js, vs.wheel.js, vs.page.js (all from ../../../assets/js/). templates/custom/index.html already does. vs.sys.js adds the statusbar, fullscreen (key F), performance 'lite' mode, and multi-window support.",
     "v1_1_notes": [
       "The top bar is now a STATUSBAR (title, clock, network, battery, window count, fullscreen/install). It is injected automatically; do NOT build your own navbar. All navigation lives in the radial wheel.",
       "Touch: the wheel opens by swiping in from the right edge; keep tap targets >= 44px; leave normal page padding (the orb auto-dims).",
       "Be light on resources: avoid heavy continuous animation, use requestAnimationFrame, pause work when document.hidden or html.vs-idle/vs-lite classes are present.",
       "Pages may be opened with ?lite=1 (split view) — keep them usable when html has class vs-lite.",
-      "System pages live in pages/sys/ (about, repo = GitHub viewer, studio). Set \"github\":\"owner/repo\" in viewscape.config.json for the repo page."
+      "Holo apps live in pages/holo/ (studio = page builder, map = graph of every page, print = PDF / Holopaper). System pages live in pages/system/ (ai-studio = paste AI JSON, about, repo = GitHub viewer). Set \"github\":\"owner/repo\" in viewscape.config.json for the repo page."
     ]
   },
   "folder_structure": {
-    "viewscape.config.json": "Names the SOURCE folders (who owns pages): e.g. 'me' and 'ai'. AI always uses source 'ai' unless told otherwise.",
+    "viewscape.config.json": "Names the SOURCE folders (tabs). The default source for AI-built pages is 'operator'; the user chooses any source they want.",
     "assets/": "The framework library (css/ js/). NEVER edit or copy it into a page.",
     "pages/<source>/index.json": "The list of page slugs shown on the home field for that source.",
     "pages/<source>/<slug>/": "One page. Contains page.json (+ index.html) and any media/data files it needs.",
-    "templates/": "page/ (data page) and custom/ (hand-built page) starters used by the CLI and Studio.",
-    "pages/sys/": "System pages: about, repo (GitHub viewer), studio (paste a bundle, preview it, download a zip).",
+    "templates/": "page/ (data page) and custom/ (hand-built page) starters used by the CLI and AI Studio.",
+    "pages/holo/": "Holo apps: studio (build pages by hand, export them), map (every page as a browsable graph), print (any page as a PDF; Paper mode = Holopaper).",
+    "pages/system/": "System pages: ai-studio (paste a bundle, preview it, download a zip), about, repo (GitHub viewer).",
     "tools/vs.mjs": "CLI: new / remove / hide / show / import / validate / serve."
   },
   "output_contract": {
     "instruction": "Return ONE JSON object (no markdown fences, no commentary) in this shape. For several pages return a JSON array of such objects.",
     "shape": {
-      "source": "ai",
+      "source": "operator",
       "slug": "lowercase-slug-with-dashes (<=48 chars, [a-z0-9-])",
       "page": {
         "...": "the page.json content, see page_json"
@@ -80,7 +81,7 @@
       "icon": "icon name (see icons) OR a single emoji/glyph",
       "accent": "magenta | red | violet | turquoise | sky | mint  (default magenta)",
       "tags": "array of short strings (max 3 shown on tile)",
-      "author": "'ai' or 'me'",
+      "author": "'operator' (default) or the tab id",
       "updated": "YYYY-MM-DD",
       "cover": "optional image/video path (relative) for tile + header background",
       "type": "'data' (default) or 'custom'",
@@ -215,7 +216,8 @@
       "props": "items[{label,value,max?,display?}]"
     },
     "cards": {
-      "props": "items[{title,text?,icon?,tag?,meta?,image?,href?|page?}], min?(px)"
+      "props": "items[{title,text?,icon?,tag?,meta?,image?,color?,labels?:[string],href?|page?}], min?(px)",
+      "labels": "card labels, e.g. [\"Apple\", \"phones\"] — the Holo Map shows one orb per label and Holo Print can print every page (or only the cards) with a label"
     },
     "links": {
       "props": "items[{title,text?,href?|page?,icon?,tag?}]",
@@ -288,10 +290,10 @@
     "new_page_by_ai_data_bundle": [
       "User gives a topic and (optionally) data.",
       "AI returns the bundle JSON (see output_contract).",
-      "User opens /studio/ → paste → Validate → Download zip → drop zip contents into the repo root (merge), or run: node tools/vs.mjs import bundle.json",
+      "User opens AI Studio (pages/system/ai-studio/) → paste → Validate → Download zip → drop zip contents into the repo root (merge), or run: node tools/vs.mjs import bundle.json",
       "Commit + push. The tile appears on the home field."
     ],
-    "update_existing_page": "Return the same slug with the full new `page`. Import with --overwrite (Studio does this automatically).",
+    "update_existing_page": "Return the same slug with the full new `page`. Import with --overwrite (AI Studio does this automatically).",
     "remove_page": [
       "node tools/vs.mjs remove <source> <slug> --yes   (deletes folder + listing)",
       "node tools/vs.mjs hide <source> <slug>           (keeps files, hides from field)",
@@ -316,7 +318,7 @@
     "Sections have titles (wheel labels) and icons from the icon list."
   ],
   "example_bundle": {
-    "source": "ai",
+    "source": "operator",
     "slug": "coffee-brief",
     "page": {
       "title": "Coffee Brief",
@@ -327,7 +329,7 @@
         "agriculture",
         "trade"
       ],
-      "author": "ai",
+      "author": "operator",
       "updated": "2026-11-16",
       "sections": [
         {

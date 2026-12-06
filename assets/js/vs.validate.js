@@ -35,7 +35,9 @@
         case 'link':
           if (!b.href && !b.page) errors.push(`${p}: link needs "href" or "page"`); break;
         case 'links': case 'cards': case 'timeline': case 'gallery': case 'list': case 'stats': case 'kv': case 'tags':
-          if (!b.items && !b.data && !b.src) warnings.push(`${p}: ${b.type} has no "items"`); break;
+          if (!b.items && !b.data && !b.src) warnings.push(`${p}: ${b.type} has no "items"`);
+          if (b.type === 'cards' && Array.isArray(b.items)) b.items.forEach((it, j) => { if (it && it.labels != null && !(Array.isArray(it.labels) && it.labels.every(l => typeof l === 'string'))) warnings.push(`${p}.items[${j}].labels should be a list of words, e.g. ["Apple", "phones"]`); });
+          break;
         case 'chart':
           if (b.kind && !CHARTS.includes(b.kind)) errors.push(`${p}: chart kind must be one of ${CHARTS.join(', ')}`);
           if (!b.data && !b.src) errors.push(`${p}: chart needs "data" (e.g. [{"label":"A","value":3}]) or "src"`);
@@ -104,7 +106,7 @@
   function bundle(json) {
     const errors = [], warnings = [];
     if (!json || typeof json !== 'object') return { ok: false, errors: ['bundle must be an object'], warnings };
-    if (!json.source || !SLUG.test(json.source)) errors.push('bundle.source must be a folder id like "ai" or "me"');
+    if (!json.source || !SLUG.test(json.source)) errors.push('bundle.source must be a folder id such as "operator" (default) or any other source');
     if (!json.slug || !SLUG.test(json.slug)) errors.push('bundle.slug must be a lowercase-slug');
     const r = page(json.page);
     errors.push(...r.errors.map(e => 'page: ' + e)); warnings.push(...r.warnings.map(e => 'page: ' + e));

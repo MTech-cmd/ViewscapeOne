@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VS = window.VS = window.VS || {};
-  VS.version = '1.1.0';
+  VS.version = '1.1.7';
 
   /* ---------- root detection (works on GH Pages sub-paths) ---------- */
   const me = document.currentScript || [...document.scripts].find(s => /vs\.core\.js/.test(s.src));
@@ -27,7 +27,7 @@
       if (k === 'class') n.className = v;
       else if (k === 'html') n.innerHTML = v;
       else if (k === 'text') n.textContent = v;
-      else if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+      else if (k === 'style' && typeof v === 'object') { for (const [p, x] of Object.entries(v)) if (x != null) p.startsWith('--') ? n.style.setProperty(p, x) : (n.style[p] = x); }
       else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
       else n.setAttribute(k, v === true ? '' : v);
     }
@@ -49,7 +49,7 @@
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   VS.prefs = {
-    get: k => VS.store.get('pref.' + k, { fx: !reduced, scan: true, motion: !reduced, perf: 'auto', wheelY: 'mid', haptic: true, awake: false }[k]),
+    get: k => VS.store.get('pref.' + k, { fx: !reduced, scan: true, motion: !reduced, perf: 'auto', wheelY: 'mid', haptic: true, awake: false, peek: true, peekLive: true }[k]),
     set(k, v) { VS.store.set('pref.' + k, v); VS.prefs.apply(); VS.emit('prefs', { k, v }); },
     toggle(k) { VS.prefs.set(k, !VS.prefs.get(k)); return VS.prefs.get(k); },
     apply() {
@@ -109,7 +109,8 @@
     github: '<path d="M9 19c-4 1.5-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.500 1.300a12.300 12.300 0 00-6.200 0C6.500 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 00-.1 3.200A4.600 4.600 0 004 9.500c0 4.600 2.700 5.700 5.500 6-.6.600-.6 1.200-.5 2V21"/>',
     battery: '<rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/>',
     dot: '<circle cx="12" cy="12" r="3"/>', check: '<path d="M5 12l5 5 9-10"/>',
-    off: '<path d="M5 5l14 14"/><circle cx="12" cy="12" r="9"/>'
+    off: '<path d="M5 5l14 14"/><circle cx="12" cy="12" r="9"/>',
+    print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 12h.5"/>'
   };
   VS.icon = (n, s = 22) => `<svg class="vs-i" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.dot}</svg>`;
   VS.icons = Object.keys(P);
@@ -132,6 +133,7 @@
     if (cache) { _cache.set(url, p); p.catch(() => _cache.delete(url)); }
     return p;
   };
+  VS.fetchJSON.clear = () => { for (const k of [..._cache.keys()]) if (/\/pages\/|config\.json/.test(k)) _cache.delete(k); };
   VS.fetchText = async url => { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${r.status} — ${url}`); return r.text(); };
 
   /* ---------- markdown-lite ---------- */
@@ -182,10 +184,80 @@
     }
   };
 
+  /* ---------- drafts: Holo Studio pages kept in this browser until exported ---------- */
+  const DKEY = 'vs.drafts';
+  /** card labels: any card can carry "labels": ["Apple", "phones"]. Pages, the Holo Map and Holo Print find cards by them. */
+  VS.labels = {
+    key: s => String(s || '').trim().replace(/^[#◇]\s*/, '').toLowerCase(),
+    of: it => (Array.isArray(it && it.labels) ? it.labels : typeof (it && it.labels) === 'string' ? it.labels.split(',') : []).map(s => String(s).trim()).filter(Boolean),
+    /** every label on the cards of a page (page.json shape, nested blocks included) → [{ key, label, cards }] */
+    inPage(json) {
+      const out = new Map(), seen = new Set();
+      const walk = v => {
+        if (!v || typeof v !== 'object' || seen.has(v)) return; seen.add(v);
+        if (Array.isArray(v)) return v.forEach(walk);
+        if (v.type === 'cards') (v.items || (v.data && v.data.items) || []).forEach(it => VS.labels.of(it).forEach(l => { const k = VS.labels.key(l); const e = out.get(k) || { key: k, label: l, cards: 0 }; e.cards++; out.set(k, e); }));
+        Object.values(v).forEach(walk);
+      };
+      walk(json); return [...out.values()];
+    },
+    /** the way a label is written most often (ties: the capitalised one) — "Apple" over "apple" */
+    display(forms) { const c = new Map(); forms.forEach(f => c.set(f, (c.get(f) || 0) + 1)); return [...c].sort((a, b) => b[1] - a[1] || (/[A-Z]/.test(b[0]) - /[A-Z]/.test(a[0])))[0]?.[0] || ''; },
+    /** the same for a registry entry (drafts read from their blocks) */
+    ofPage(p) {
+      if (p && p.draft) { const d = VS.drafts.get(p.draftId); return VS.labels.inPage(d ? { type: 'x', b: (d.blocks || []).filter(b => b.kind === 'cards').map(b => ({ type: 'cards', items: b.items || [] })) } : {}); }
+      return VS.labels.inPage(p && p.meta);
+    }
+  };
+
+  VS.drafts = {
+    all() { try { return JSON.parse(localStorage.getItem(DKEY) || '[]'); } catch { return []; } },
+    get: id => VS.drafts.all().find(d => d.id === id) || null,
+    byRef: ref => VS.drafts.all().find(d => d.source + '/' + d.slug === ref) || null,
+    write(list) {
+      try { localStorage.setItem(DKEY, JSON.stringify(list)); VS.emit('drafts', list); return true; }
+      catch (e) { VS.fx && VS.fx.toast('Browser storage is full — last change not saved', 'zap'); return false; }
+    },
+    save(d) { const a = VS.drafts.all(), i = a.findIndex(x => x.id === d.id); d.updated = new Date().toISOString().slice(0, 10); if (i < 0) a.push(d); else a[i] = d; return VS.drafts.write(a); },
+    remove(id) { return VS.drafts.write(VS.drafts.all().filter(d => d.id !== id)); },
+    url: id => VS.root + 'pages/holo/studio/view.html?d=' + encodeURIComponent(id),
+    STUDIO: 'holo/studio'
+  };
+
+  /* ---------- desktop app (Electron): a small bridge for installing pages and saving files ---------- */
+  VS.desktop = (() => { try { return window.vsDesktop || (window.top !== window && window.top.vsDesktop) || null; } catch { return null; } })();
+  if (VS.desktop) document.documentElement.classList.add('vs-desktop');
+  /** tell every window and frame that pages were added / removed */
+  VS.library = {
+    changed(detail) { VS.registry && VS.registry.reset && VS.registry.reset(); try { const bc = new BroadcastChannel('viewscape'); bc.postMessage({ type: 'library', detail }); bc.close(); } catch { } VS.emit('library', detail); },
+    on(fn) { try { const bc = new BroadcastChannel('viewscape'); bc.onmessage = e => { if (e.data && e.data.type === 'library') { VS.registry.reset(); fn(e.data.detail); } }; } catch { } VS.on('library', fn); }
+  };
+  VS.desktopReport = (r, verb = 'Added') => {
+    if (!r) return; const n = (r.installed || []).length, toast = (m, i) => VS.fx && VS.fx.toast(m, i);
+    if (n) toast(`${verb} ${n} page${n > 1 ? 's' : ''} to your library`, 'check');
+    if ((r.errors || []).length) { console.warn('[viewscape] library:', r.errors); toast((n ? 'Some were skipped: ' : 'Nothing added: ') + r.errors[0], 'zap'); }
+  };
+  /** add pages from zips: bytes = Uint8Array(s), or nothing to pick files */
+  VS.desktopImport = async bytes => {
+    if (!VS.desktop) return null;
+    const all = { installed: [], errors: [] };
+    try {
+      if (!bytes) Object.assign(all, await VS.desktop.pickZip());
+      else for (const b of [].concat(bytes)) { const r = await VS.desktop.importZip(b); all.installed.push(...r.installed); all.errors.push(...r.errors); }
+    } catch (e) { all.errors.push(e.message); }
+    if (!all.canceled) VS.desktopReport(all);
+    if (all.installed.length) VS.library.changed(all);
+    return all;
+  };
+
   /* ---------- navigation ---------- */
   VS.nav = {
     embedded: window.parent !== window,
-    open(ref) { VS.nav.embedded ? parent.postMessage({ vs: 'open', ref }, '*') : (location.href = VS.pageUrl(ref)); },
+    open(ref, hash) {
+      if (VS.nav.embedded) return parent.postMessage({ vs: 'open', ref, hash }, '*');
+      const go = p => (location.href = (p && p.url ? p.url : VS.pageUrl(ref)) + (hash ? '#' + hash : ''));
+      VS.registry().then(r => go(r.pages.find(x => x.ref === ref)), () => go(null));
+    },
     home() { VS.nav.embedded ? parent.postMessage({ vs: 'close' }, '*') : (location.href = VS.root + 'index.html'); },
     fullscreen() {
       const d = document;
@@ -218,8 +290,17 @@
       return { src: s, pages };
     }));
     per.forEach(x => { out.sources.push(x.src); out.pages.push(...x.pages); });
+    // drafts join their tab as tiles; once the exported page is live (same ref), the live page wins
+    const live = new Set(out.pages.map(p => p.ref));
+    VS.drafts.all().forEach(d => {
+      const ref = d.source + '/' + d.slug, src = out.sources.find(s => s.id === d.source);
+      if (!src || live.has(ref)) return;
+      out.pages.push({ source: d.source, sourceLabel: src.label || src.id, slug: d.slug, ref, hidden: false, draft: true, draftId: d.id,
+        meta: { title: d.title, subtitle: d.subtitle, icon: d.icon || 'book', accent: d.accent, tags: d.tags || [], updated: d.updated }, entry: 'index.html', url: VS.drafts.url(d.id) });
+    });
     return out;
   })();
+  VS.registry.reset = () => { _reg = null; VS.fetchJSON.clear(); };
 
   VS.version && console.log('%c◈ VIEWSCAPE ONE %c' + VS.version, 'color:#ff2bd6;font-weight:bold;letter-spacing:.2em', 'color:#2ef2e0');
 })();

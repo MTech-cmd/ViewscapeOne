@@ -1,9 +1,9 @@
 /* Viewscape One — service worker. Network-first (so your pushes show up immediately),
    cached fallback (so it opens offline), no media/range caching (saves device storage). */
-const VERSION = 'vs-1.1.0';
+const VERSION = 'vs-1.1.7';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'viewscape.config.json',
   'assets/css/theme.css', 'assets/css/glass.css', 'assets/css/holo.css', 'assets/css/wheel.css', 'assets/css/blocks.css', 'assets/css/home.css',
-  'assets/js/vs.validate.js', 'assets/js/vs.core.js', 'assets/js/vs.sys.js', 'assets/js/vs.fx.js', 'assets/js/vs.blocks.js', 'assets/js/vs.wheel.js', 'assets/js/vs.page.js', 'assets/js/vs.home.js',
+  'assets/js/vs.validate.js', 'assets/js/vs.core.js', 'assets/js/vs.sys.js', 'assets/js/vs.fx.js', 'assets/js/vs.blocks.js', 'assets/js/vs.wheel.js', 'assets/js/vs.page.js', 'assets/js/vs.home.js', 'assets/js/vs.holo.js', 'assets/js/vs.peek.js',
   'assets/icons/icon-192.png'];
 const MEDIA = /\.(mp4|webm|mov|mp3|wav|ogg|m4a|zip|pdf)(\?|$)/i;
 

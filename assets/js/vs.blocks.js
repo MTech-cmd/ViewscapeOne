@@ -10,6 +10,7 @@
   const B = VS.blocks = { reg: {} };
   B.register = (t, fn) => (B.reg[t] = fn);
 
+  const lazy = u => (/^(blob|data):/.test(u || '') ? 'eager' : 'lazy'); // in-memory files (Holo Studio drafts) gain nothing from lazy loading
   const PAL = ['#ff2bd6', '#2ef2e0', '#9b6bff', '#9fd8ff', '#a8ffd0', '#ff2a55'];
   const DATA_TYPES = new Set(['stats', 'table', 'chart', 'cards', 'links', 'list', 'timeline', 'kv', 'tags', 'progress', 'gallery']);
   const md = (t, c) => VS.md.inline(t, c);
@@ -109,14 +110,14 @@
   /* ================= media ================= */
   B.register('image', (b, ctx) => {
     const src = VS.resolve(ctx.base, b.src);
-    const img = el('img', { src, alt: b.alt || b.caption || '', loading: 'lazy' });
+    const img = el('img', { src, alt: b.alt || b.caption || '', loading: lazy(src) });
     img.addEventListener('click', () => VS.lightbox([{ src, caption: b.caption }], 0));
     return figure(holoFrame(img, 'media'), b, ctx);
   });
   B.register('gallery', (b, ctx) => {
     const its = itemsOf(b).map(i => typeof i === 'string' ? { src: i } : i).map(i => ({ ...i, src: VS.resolve(ctx.base, i.src) }));
     return el('div', { class: 'vs-gallery' }, ...its.map((it, i) => el('button', { class: 'vs-gi', onclick: () => VS.lightbox(its, i), 'aria-label': it.caption || 'Open image' },
-      el('img', { src: it.src, alt: it.caption || '', loading: 'lazy' }), it.caption ? el('span', { text: it.caption }) : null)));
+      el('img', { src: it.src, alt: it.caption || '', loading: lazy(it.src) }), it.caption ? el('span', { text: it.caption }) : null)));
   });
   function embedUrl(u) {
     let m;
@@ -175,15 +176,23 @@
   });
 
   /* ================= cards / stats / timeline / progress ================= */
+  /** a card's labels: small chips; each opens the Holo Map on that label (every card that carries it) */
+  function cardLabels(it) {
+    const ls = VS.labels ? VS.labels.of(it) : []; if (!ls.length) return null;
+    return el('div', { class: 'vs-card-labels' }, ...ls.map(l => el('span', { class: 'vs-label', role: 'link', tabindex: '0', title: 'Every card labelled “' + l + '” — on the Holo Map', text: l,
+      onclick: e => { e.preventDefault(); e.stopPropagation(); VS.nav.open('holo/map', 'focus=label:' + encodeURIComponent(VS.labels.key(l))); },
+      onkeydown: e => { if (e.key === 'Enter') e.currentTarget.click(); } })));
+  }
   B.register('cards', (b, ctx) => el('div', { class: 'vs-grid vs-cards', style: b.min ? { '--min': b.min + 'px' } : null }, ...itemsOf(b).map(it => {
     const h = (it.href || it.page) ? hrefOf(it, ctx) : null;
-    const card = el(h ? 'a' : 'div', { class: 'vs-card' + (h ? ' vs-card-link' : ''), ...(h ? { href: h.href, ...h.attrs } : {}) },
-      it.image ? el('div', { class: 'cv' }, el('img', { src: VS.resolve(ctx.base, it.image), alt: '', loading: 'lazy' })) : null,
+    const card = el(h ? 'a' : 'div', { class: 'vs-card' + (h ? ' vs-card-link' : '') + (it.color ? ' has-color' : ''), style: it.color ? { '--tc': it.color } : null, ...(h ? { href: h.href, ...h.attrs } : {}) },
+      it.image ? el('div', { class: 'cv' }, el('img', { src: VS.resolve(ctx.base, it.image), alt: '', loading: lazy(it.image) })) : null,
       el('div', { class: 'bd' },
         it.icon ? el('span', { class: 'ic', html: icon(it.icon, 22) }) : null,
         it.tag ? el('em', { class: 'vs-tag', text: it.tag }) : null,
         el('h4', { html: md(it.title || '') }), it.text ? el('p', { html: md(it.text, ctx) }) : null,
-        it.meta ? el('small', { class: 'meta', text: it.meta }) : null));
+        it.meta ? el('small', { class: 'meta', text: it.meta }) : null,
+        cardLabels(it)));
     return card;
   })));
   B.register('stats', b => {

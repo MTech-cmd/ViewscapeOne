@@ -1,0 +1,39 @@
+{
+  "name": "viewscape-one",
+  "productName": "Viewscape One",
+  "version": "1.1.7",
+  "description": "Viewscape One — a holographic data field for your pages, as a desktop app.",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/library.test.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "one.viewscape.desktop",
+    "productName": "Viewscape One",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "library.js", "zip.js", "package.json"],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "web",
+        "filter": ["index.html", "manifest.webmanifest", "viewscape.config.json", "HANDOVER.json", "README.md", "PHILOSOPHY.md", "CHANGELOG.md", "assets/**/*", "pages/**/*", "templates/**/*"]
+      }
+    ],
+    "icon": "../assets/icons/icon-512.png",
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "target": "dmg", "category": "public.app-category.productivity" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Office" }
+  }
+}

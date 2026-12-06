@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-accent="turquoise">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Holo Studio · Viewscape One</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+  <link rel="stylesheet" href="../../../assets/css/theme.css">
+  <link rel="stylesheet" href="../../../assets/css/glass.css">
+  <link rel="stylesheet" href="../../../assets/css/holo.css">
+  <link rel="stylesheet" href="../../../assets/css/wheel.css">
+  <link rel="stylesheet" href="../../../assets/css/blocks.css">
+  <link rel="stylesheet" href="holo.css">
+</head>
+<body>
+  <main class="vs-wrap ho-wrap">
+    <div class="vs-eyebrow">✦ page builder</div>
+    <h1 class="vs-title">Holo Studio</h1>
+    <p class="vs-sub">Make a page in any tab. Write notes, add cards, media and links — it shows up on the field straight away as a draft. When it's done, export it and drop it into the project.</p>
+
+    <div class="ho-grid">
+      <!-- left: drafts per tab -->
+      <aside class="vs-glass ho-card ho-side">
+        <h3>New page</h3>
+        <form id="ho-new" class="ho-newform">
+          <select id="ho-new-src" aria-label="Tab"></select>
+          <input id="ho-new-title" placeholder="Page title, e.g. My phones" aria-label="Page title" autocomplete="off">
+          <label class="ho-from"><span>Start from</span><select id="ho-new-from" aria-label="Start from"><option value="">Blank page</option></select></label>
+          <button class="vs-btn sm" type="submit">+ Create</button>
+        </form>
+        <h3 class="ho-mt">Drafts</h3>
+        <div id="ho-list" class="ho-list"></div>
+        <p class="vs-cap ho-small">Drafts are saved in this browser as you type. Export to make them permanent.</p>
+      </aside>
+
+      <!-- middle: editor -->
+      <section class="vs-glass ho-card ho-editor" id="ho-editor">
+        <div class="ho-empty" id="ho-empty">
+          <span class="ic"></span>
+          <h3>No page open</h3>
+          <p class="vs-cap">Create a page on the left, or pick a draft.</p>
+        </div>
+        <div id="ho-edit" hidden>
+          <div id="ho-live" class="vs-callout vs-tone-ok" hidden></div>
+          <details class="ho-settings" open>
+            <summary><b id="ho-head-title">Page</b><small id="ho-head-ref"></small></summary>
+            <div class="ho-form">
+              <label class="wide">Title<input id="ho-title" autocomplete="off"></label>
+              <label class="wide">Subtitle<input id="ho-subtitle" placeholder="One line that shows on the tile"></label>
+              <label>Tab<select id="ho-source"></select></label>
+              <label>Slug<input id="ho-slug" autocomplete="off"></label>
+              <label>Colour<select id="ho-accent"></select></label>
+              <label>Icon<select id="ho-icon"></select></label>
+              <label class="wide">Tags<input id="ho-tags" placeholder="comma, separated"></label>
+            </div>
+          </details>
+
+          <div id="ho-blocks" class="ho-blocks"></div>
+
+          <div class="ho-addbar" id="ho-addbar"><span class="lb">Add</span></div>
+
+          <div class="ho-back">
+            <h4>Linked from</h4>
+            <div id="ho-backlinks" class="ho-backlinks"></div>
+          </div>
+
+          <div class="ho-export" id="ho-export">
+            <h4>Save as a real page</h4>
+            <p class="vs-cap web-only">Export downloads a zip with the page folder and the updated <code>index.json</code>. Unzip it into the project folder (merge), then commit and push. Once the page is live, its draft tile steps aside automatically.</p>
+            <p class="vs-cap desktop-only">Saving puts the page straight into your library — it is live on the field at once and its draft tile steps aside. <b>Share as zip</b> makes a file anyone can drop into their Viewscape One.</p>
+            <div class="ho-row">
+              <button class="vs-btn" id="ho-x-one">Export this page</button>
+              <button class="vs-btn ghost" id="ho-x-linked" title="This page plus every draft it links to">Export with linked pages</button>
+              <button class="vs-btn ghost" id="ho-x-all">Export all drafts</button>
+              <button class="vs-btn ghost desktop-only" id="ho-x-share">Share as zip</button>
+            </div>
+            <div id="ho-report" class="ho-report"></div>
+            <div class="ho-row ho-danger">
+              <button class="vs-btn ghost sm" id="ho-view">Open as page</button>
+              <button class="vs-btn ghost sm" id="ho-dup" title="A copy with everything in it — use any draft as a template">Duplicate</button>
+              <button class="vs-btn ghost sm" id="ho-print">Print</button>
+              <button class="vs-btn ghost sm" id="ho-delete">Delete draft</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- right: live preview -->
+      <section class="vs-glass ho-card ho-preview-card">
+        <h3>Preview <small>— links work here: click one to jump, or to create that page</small></h3>
+        <div id="ho-preview" class="ho-preview"></div>
+      </section>
+    </div>
+    <datalist id="ho-targets"></datalist>
+  <datalist id="ho-labels"></datalist>
+  </main>
+
+  <script src="../../../assets/js/vs.validate.js"></script>
+  <script src="../../../assets/js/vs.core.js"></script>
+  <script src="../../../assets/js/vs.sys.js"></script>
+  <script src="../../../assets/js/vs.fx.js"></script>
+  <script src="../../../assets/js/vs.blocks.js"></script>
+  <script src="../../../assets/js/vs.wheel.js"></script>
+  <script src="../../../assets/js/vs.page.js"></script>
+  <script src="../../../assets/js/vs.holo.js"></script>
+  <script src="holo.js"></script>
+</body>
+</html>

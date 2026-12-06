@@ -1,0 +1,10 @@
+{
+  "type": "custom",
+  "title": "Holo Map",
+  "subtitle": "Every tab, page, tag and link as a living map. Reactor, Neural, Globe, Radar and Lite views.",
+  "icon": "cube",
+  "accent": "violet",
+  "tags": ["map", "graph", "navigate"],
+  "author": "system",
+  "updated": "2026-12-06"
+}

@@ -5,14 +5,14 @@
   "icon": "bot",
   "accent": "turquoise",
   "tags": ["sample", "charts", "ai"],
-  "author": "ai",
+  "author": "operator",
   "updated": "2026-11-16",
   "wheel": {
     "label": "Intel",
     "extras": [
       { "label": "Copy summary", "icon": "copy", "action": { "type": "copy", "text": "Relay traffic grew 38% over the year, led by the polar network.", "message": "Summary copied" } },
       { "label": "Charts", "icon": "chart", "action": { "type": "scroll", "id": "sec-charts" } },
-      { "label": "Welcome", "icon": "book", "action": { "type": "page", "ref": "me/welcome" } }
+      { "label": "Welcome", "icon": "book", "action": { "type": "page", "ref": "fatiha/welcome" } }
     ]
   },
   "sections": [
@@ -25,7 +25,7 @@
         { "type": "text", "paragraphs": [
           "Traffic across the relay constellation climbed steadily through the year, with the sharpest rise in the third quarter.",
           "Latency fell while capacity grew — an unusual pairing that the analysts attribute to the new routing firmware.",
-          "See the [[me/welcome|Welcome page]] for how this page is built."
+          "See the [[fatiha/welcome|Welcome page]] for how this page is built."
         ] },
         { "type": "stats", "items": [
           { "label": "Traffic", "value": 4820, "suffix": " TB", "delta": "+38%", "icon": "wave" },

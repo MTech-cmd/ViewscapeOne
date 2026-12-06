@@ -1,0 +1,10 @@
+{
+  "type": "custom",
+  "title": "Holo Studio",
+  "subtitle": "Build a page in any tab: notes, cards, media, links. Export it when it's done.",
+  "icon": "sparkle",
+  "accent": "turquoise",
+  "tags": ["tools", "pages", "notes"],
+  "author": "system",
+  "updated": "2026-12-06"
+}
